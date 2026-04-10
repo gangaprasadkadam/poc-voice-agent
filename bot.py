@@ -47,9 +47,9 @@ async def run_bot(transport: BaseTransport) -> None:
     # --- STT: saaras:v3 in codemix mode handles Hindi ↔ Marathi code-switching ---
     stt = SarvamSTTService(
         api_key=api_key,
+        mode="codemix",  # constructor arg, not a Settings field
         settings=SarvamSTTService.Settings(
             model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),
-            mode="codemix",
             language=None,  # auto-detect; saaras:v3 handles multilingual input
         ),
     )
