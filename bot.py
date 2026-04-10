@@ -73,7 +73,6 @@ async def run_bot(transport: BaseTransport) -> None:
         settings=SarvamLLMService.Settings(
             model=os.getenv("SARVAM_LLM_MODEL", "sarvam-30b"),
             system_instruction=SYSTEM_PROMPT,
-            max_tokens=200,  # keep responses short and speakable
         ),
     )
 
