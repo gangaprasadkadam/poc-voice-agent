@@ -8,7 +8,6 @@ dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.30.0",
     "python-dotenv>=1.0.0",
-    "sounddevice>=0.5.5",
 ]
 
 [dependency-groups]

@@ -29,7 +29,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 
 from pipecat.serializers.protobuf import ProtobufFrameSerializer
-from pipecat.transports.base_transport import TransportParams
 from pipecat.transports.websocket.fastapi import (
     FastAPIWebsocketParams,
     FastAPIWebsocketTransport,

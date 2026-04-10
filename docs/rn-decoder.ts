@@ -114,15 +114,16 @@ export function encodeRTVIMessage(type: string, data?: object): Uint8Array {
 // Connection helper
 // ---------------------------------------------------------------------------
 export interface VoiceAgentCallbacks {
-  onConnected?:      ()                           => void;
-  onDisconnected?:   ()                           => void;
-  onBotReady?:       ()                           => void;
-  onBotAudio?:       (pcm: Uint8Array)            => void;
-  onUserTranscript?: (text: string)               => void;
-  onBotTranscript?:  (text: string)               => void;
-  onUserSpeaking?:   (speaking: boolean)          => void;
-  onBotSpeaking?:    (speaking: boolean)          => void;
-  onError?:          (msg: string, fatal: boolean) => void;
+  onConnected?:      ()                                       => void;
+  onDisconnected?:   ()                                       => void;
+  onBotReady?:       ()                                       => void;
+  /** Bot audio arrives as PCM16 at sampleRate Hz (typically 24 000 Hz). */
+  onBotAudio?:       (pcm: Uint8Array, sampleRate: number)   => void;
+  onUserTranscript?: (text: string)                           => void;
+  onBotTranscript?:  (text: string)                           => void;
+  onUserSpeaking?:   (speaking: boolean)                      => void;
+  onBotSpeaking?:    (speaking: boolean)                      => void;
+  onError?:          (msg: string, fatal: boolean)            => void;
 }
 
 export class VoiceAgentClient {
@@ -151,7 +152,7 @@ export class VoiceAgentClient {
       const frame = decodeFrame(data);
       if (!frame) return;
 
-      if (frame.type === 'audio')         this.callbacks.onBotAudio?.(frame.pcm);
+      if (frame.type === 'audio')         this.callbacks.onBotAudio?.(frame.pcm, frame.sampleRate);
       if (frame.type === 'transcription') this.callbacks.onUserTranscript?.(frame.text);
 
       if (frame.type === 'rtvi') {

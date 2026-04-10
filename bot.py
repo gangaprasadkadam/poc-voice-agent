@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from loguru import logger
 
 from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.audio.vad.vad_analyzer import VADParams
 from pipecat.frames.frames import LLMRunFrame
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
@@ -33,6 +34,8 @@ SYSTEM_PROMPT = (
     "including code-switching between the two languages. "
     "Match the language the user is speaking — if they speak Hindi, reply in Hindi; "
     "if they speak Marathi, reply in Marathi; if they mix both, mix naturally as well. "
+    "IMPORTANT: Always write Hindi and Marathi words in Devanagari script (not in Roman/English transliteration). "
+    "For example, write 'नमस्ते' not 'Namaste', 'कैसे हो' not 'Kaise ho'. "
     "Your responses will be spoken aloud, so keep them conversational and concise. "
     "Never use bullet points, markdown, emojis, or any formatting that cannot be spoken."
 )
@@ -70,6 +73,7 @@ async def run_bot(transport: BaseTransport) -> None:
         settings=SarvamLLMService.Settings(
             model=os.getenv("SARVAM_LLM_MODEL", "sarvam-30b"),
             system_instruction=SYSTEM_PROMPT,
+            max_tokens=200,  # keep responses short and speakable
         ),
     )
 
@@ -78,7 +82,14 @@ async def run_bot(transport: BaseTransport) -> None:
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
         context,
         user_params=LLMUserAggregatorParams(
-            vad_analyzer=SileroVADAnalyzer(),
+            vad_analyzer=SileroVADAnalyzer(
+                params=VADParams(
+                    confidence=0.5,   # lower threshold — easier to trigger (default 0.7)
+                    min_volume=0.3,   # accept quieter voices (default 0.6)
+                    start_secs=0.2,
+                    stop_secs=0.8,    # wait 0.8s of silence before cutting off (default 0.2)
+                )
+            ),
         ),
     )
 
@@ -105,7 +116,8 @@ async def run_bot(transport: BaseTransport) -> None:
 
     @task.rtvi.event_handler("on_client_ready")
     async def on_client_ready(rtvi):
-        """Greet the user as soon as the client signals it is ready."""
+        """Signal the client the bot is ready, then greet the user in Hindi."""
+        await rtvi.set_bot_ready()
         context.add_message({"role": "user", "content": "Please greet the user in Hindi."})
         await task.queue_frames([LLMRunFrame()])
 
